@@ -269,6 +269,20 @@
       background: var(--button-hover);
     }
 
+    .card .play-unavailable {
+      display: inline-block;
+      margin-top: 12px;
+      padding: 10px 18px;
+      border: 1px solid #6b756b;
+      border-radius: 8px;
+      background: #343b35;
+      color: #aeb8af;
+      font: inherit;
+      font-weight: 700;
+      cursor: not-allowed;
+      opacity: .78;
+    }
+
     .card a.report-link {
       display: inline-block;
       margin: 10px 0 0 8px;
@@ -2280,10 +2294,11 @@
         <div class="card">
       <img class="game-cover" src="https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/3008670/ss_086db356e31871294fd6d6d4fec75ba4598342cd.jpg" alt="Poppy Playtime Chapter 4 artwork" loading="lazy" referrerpolicy="no-referrer">
       <h2>Poppy Playtime: Chapter 4 Web</h2>
-      <p>Play Poppy Playtime: Chapter 4 in your browser. The game is hosted through its Lumen asset server.</p>
+      <p>Play Poppy Playtime: Chapter 4 in your browser. The webport's launch links are currently down and the game cannot be launched reliably.</p>
       <span class="creator-label">Third-Party Web Port · Not Made by Hedge</span>
       <br>
-      <a href="https://theblehlollipop.itch.io/poppy-playtime-chapter-4-webport" target="_blank" rel="noopener noreferrer">Play Now</a>
+      <button class="play-unavailable" type="button" disabled aria-disabled="true" title="This game's web link is currently down">Play Now — Link Down</button>
+      <p class="stability-note">Link down: the creator's game page and direct launch link are currently unavailable. This button is disabled until a working link is found.</p>
       <a class="report-link" href="https://github.com/HedgePlays2/HedgePlays2.github.io/issues/new?title=Arcade%20problem%3A%20Poppy%20Playtime%20Chapter%204%20Web&body=I'm%20reporting%20a%20problem%20with%20**Poppy%20Playtime%3A%20Chapter%204%20Web**%20on%20Hedge%20Web%20Arcade.%0A%0A**What%20happened%3F**%0A%0A**Device%2Fbrowser%20(optional)%3A**" target="_blank" rel="noopener noreferrer">Report a Problem</a>
     </div>
 
