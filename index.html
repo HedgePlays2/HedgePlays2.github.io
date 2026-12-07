@@ -2108,6 +2108,11 @@
     .progress-kicker{color:#a9df63;font-size:.68rem;font-weight:900;letter-spacing:1.5px}
     .achievement-total{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:82px;padding:10px 13px;border:1px solid #4a633c;border-radius:9px;background:#253321;color:#b9e879}
     .achievement-total strong{font-size:1.25rem;font-variant-numeric:tabular-nums}.achievement-total span{font-size:.58rem;font-weight:900;letter-spacing:1px}
+    .achievement-heading-actions{display:flex;align-items:center;gap:10px}
+    .achievement-collapse-button{padding:9px 13px;border:1px solid #4b6246;border-radius:7px;background:#263326;color:#c9e7b2;font:inherit;font-size:.78rem;font-weight:800;cursor:pointer}
+    .achievement-collapse-button:hover{border-color:#76b900;color:#e0f6c7}
+    .achievement-collapse-button:focus-visible{outline:2px solid #76b900;outline-offset:2px}
+    #achievementContent[hidden]{display:none}
     .achievement-overview{margin-top:18px}.achievement-progress-track{height:9px;overflow:hidden;border-radius:20px;background:#0e140f;border:1px solid #354338}.achievement-progress-track span{display:block;width:0;height:100%;border-radius:20px;background:linear-gradient(90deg,#76b900,#b4e66b);box-shadow:0 0 12px rgba(118,185,0,.35);transition:width .35s ease}.achievement-overview-meta{display:flex;justify-content:space-between;gap:12px;margin-top:7px;color:#9eaca1;font-size:.7rem;font-weight:700}
     .achievement-toolbar{display:flex;align-items:center;gap:9px;margin-top:18px;color:#9eaca1;font-size:.68rem;font-weight:900;letter-spacing:.8px}.achievement-toolbar select{padding:7px 10px;border:1px solid #405044;border-radius:6px;background:#202a22;color:#e3eee0;font:inherit;letter-spacing:0}.achievement-toolbar-note{margin-left:auto;font-size:.68rem;font-weight:500;letter-spacing:0}
     .achievement-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:12px}
@@ -2210,18 +2215,23 @@
   <section class="player-progress" aria-label="Player progress">
     <div class="progress-heading">
       <div><span class="progress-kicker">YOUR ARCADE PROFILE</span><h2>🏆 Achievements</h2><p>Milestones you unlock while exploring the arcade.</p></div>
-      <div class="achievement-total"><strong id="achievementCount">0 / 25</strong><span>UNLOCKED</span></div>
+      <div class="achievement-heading-actions">
+        <div class="achievement-total"><strong id="achievementCount">0 / 25</strong><span>UNLOCKED</span></div>
+        <button type="button" class="achievement-collapse-button" id="achievementCollapseToggle" aria-expanded="true" aria-controls="achievementContent">Collapse</button>
+      </div>
     </div>
-    <div class="achievement-overview">
-      <div class="achievement-progress-track"><span id="achievementProgressFill"></span></div>
-      <div class="achievement-overview-meta"><span id="achievementProgressLabel">0% complete</span><span id="achievementRemaining">25 achievements to go</span></div>
+    <div id="achievementContent">
+      <div class="achievement-overview">
+        <div class="achievement-progress-track"><span id="achievementProgressFill"></span></div>
+        <div class="achievement-overview-meta"><span id="achievementProgressLabel">0% complete</span><span id="achievementRemaining">25 achievements to go</span></div>
+      </div>
+      <div class="achievement-toolbar">
+        <label for="achievementFilter">SHOW</label>
+        <select id="achievementFilter"><option value="all">All achievements</option><option value="unlocked">Unlocked</option><option value="locked">Locked</option></select>
+        <span class="achievement-toolbar-note">Unlock them by playing games across the arcade.</span>
+      </div>
+      <div class="achievement-grid" id="achievementGrid" aria-live="polite"></div>
     </div>
-    <div class="achievement-toolbar">
-      <label for="achievementFilter">SHOW</label>
-      <select id="achievementFilter"><option value="all">All achievements</option><option value="unlocked">Unlocked</option><option value="locked">Locked</option></select>
-      <span class="achievement-toolbar-note">Unlock them by playing games across the arcade.</span>
-    </div>
-    <div class="achievement-grid" id="achievementGrid" aria-live="polite"></div>
   </section>
 
   <section class="recently-played-section" aria-labelledby="recentlyPlayedHeading">
@@ -2880,6 +2890,18 @@
       document.getElementById("achievementRemaining").textContent=(total-count)+" achievements to go";
       if(!visibleDefinitions.length){const empty=document.createElement("p");empty.className="recent-played-empty";empty.textContent="Nothing in this filter yet.";grid.appendChild(empty);}
     }
+    const achievementCollapseToggle=document.getElementById("achievementCollapseToggle");
+    const achievementContent=document.getElementById("achievementContent");
+    function setAchievementsCollapsed(collapsed){
+      achievementContent.hidden=collapsed;
+      achievementCollapseToggle.setAttribute("aria-expanded",String(!collapsed));
+      achievementCollapseToggle.textContent=collapsed?"Expand":"Collapse";
+      try{localStorage.setItem("hedgeAchievementsCollapsed",collapsed?"true":"false");}catch(error){}
+    }
+    achievementCollapseToggle.addEventListener("click",()=>{
+      setAchievementsCollapsed(!achievementContent.hidden);
+    });
+    setAchievementsCollapsed(localStorage.getItem("hedgeAchievementsCollapsed")==="true");
     document.getElementById("achievementFilter").addEventListener("change",renderAchievements);
     function renderRecentlyPlayed() {
       const list=document.getElementById("recentlyPlayedList");
