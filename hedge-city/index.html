@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Hedge City</title>
+<meta name="theme-color" content="#101a1b">
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101a1b;font-family:Inter,system-ui,Segoe UI,sans-serif;color:#f5f7f4}canvas{display:block}#hud{position:fixed;inset:0;pointer-events:none}.brand{position:absolute;top:18px;left:20px;font-weight:1000;letter-spacing:.08em;font-size:clamp(20px,3vw,34px);text-shadow:0 3px 18px #000}.brand span{color:#8be05c}.stats{position:absolute;top:20px;right:20px;text-align:right;background:#0a1111c9;border:1px solid #ffffff25;border-radius:12px;padding:10px 14px;min-width:145px}.stats strong{font-size:20px}.stats small{display:block;color:#aebbb4;font-size:10px;letter-spacing:.15em}.wanted{color:#ffcf54;letter-spacing:4px;font-size:19px;margin-top:3px}.mission{position:absolute;left:20px;bottom:22px;background:#0a1111d9;border-left:4px solid #8be05c;padding:12px 16px;max-width:min(370px,75vw);border-radius:0 10px 10px 0}.mission b{color:#9be76c;letter-spacing:.12em;font-size:11px}.mission div{font-weight:700;margin-top:4px}.hint{position:absolute;right:20px;bottom:20px;color:#d5ded7;background:#0a1111bd;border-radius:9px;padding:10px 13px;font-size:12px;text-align:right}.overlay{position:fixed;inset:0;display:grid;place-items:center;background:linear-gradient(120deg,#06100de8,#071313c9);z-index:5;padding:20px}.panel{width:min(620px,94vw);border:1px solid #a7ef7950;background:linear-gradient(145deg,#182523f5,#0b1314f5);box-shadow:0 24px 90px #000a;border-radius:20px;padding:clamp(22px,5vw,42px)}.eyebrow{color:#9be76c;letter-spacing:.22em;font-size:11px;font-weight:900}.panel h1{font-size:clamp(42px,9vw,76px);line-height:.9;margin:13px 0 12px;letter-spacing:-.06em}.panel h1 span{color:#91e65e}.panel p{color:#c0ccc4;line-height:1.55}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}button{font:inherit;font-weight:800;color:#f5f7f4;background:#263632;border:1px solid #ffffff2b;border-radius:10px;padding:13px 18px;cursor:pointer}button.primary{background:#8be05c;color:#10200e;border:0}button:hover{filter:brightness(1.12)}.hidden{display:none!important}#touch{position:fixed;inset:auto 0 18px 0;display:none;justify-content:space-between;align-items:end;padding:0 18px;pointer-events:none;z-index:3}.pad,#touch button{pointer-events:auto;touch-action:none;user-select:none}.pad{display:grid;grid-template-columns:52px 52px 52px;grid-template-rows:52px 52px 52px;gap:4px}.pad button{padding:0;background:#0a1111b8;border:1px solid #ffffff55;border-radius:13px;font-size:20px}.pad .up{grid-column:2}.pad .left{grid-column:1;grid-row:2}.pad .down{grid-column:2;grid-row:2}.pad .right{grid-column:3;grid-row:2}.touchright{display:flex;gap:8px;align-items:end}.touchright button{background:#0a1111b8;border:1px solid #ffffff55;border-radius:50%;width:62px;height:62px;padding:0;font-size:11px}.touchright .big{width:76px;height:76px;background:#8be05c;color:#10200e}.toast{position:absolute;top:85px;left:50%;transform:translateX(-50%);background:#0b1513e8;padding:10px 15px;border-radius:10px;border:1px solid #8be05c66;font-weight:700;opacity:0;transition:opacity .2s}.toast.show{opacity:1}@media(max-width:700px){.hint{display:none}.stats{top:12px;right:12px}.brand{top:14px;left:12px}.mission{bottom:145px;left:12px}.touchright button{width:54px;height:54px}.touchright .big{width:68px;height:68px}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+</head>
+<body>
+<div id="game"></div>
+<div id="hud"><div class="brand">HEDGE <span>CITY</span></div><div class="stats"><small>PLAYER / CASH</small><strong id="cash">$2,500</strong><small style="margin-top:8px">WANTED</small><div class="wanted" id="wanted">☆☆☆☆☆</div><small id="character">HEDGE</small></div><div class="mission"><b>STORY / FIRST JOB</b><div id="missionText">Meet your contact at the green marker.</div></div><div class="hint">WASD / ARROWS · MOVE<br>SPACE · JUMP / HANDBRAKE<br>E · ENTER / EXIT CAR<br>1 / 2 / 3 · SWITCH CHARACTER<br>SHIFT · SPRINT · ESC · PAUSE</div><div id="toast" class="toast"></div></div>
+<div id="menu" class="overlay"><div class="panel"><div class="eyebrow">A NEW CITY. THREE DIFFERENT STORIES.</div><h1>HEDGE<br><span>CITY.</span></h1><p>A playable open-world prototype. Explore the streets, borrow a ride, switch between Hedge, Jason and Lucia, and find the green mission marker. This is the first slice of a much bigger fictional state.</p><div class="actions"><button class="primary" id="play">START GAME</button><button id="how">HOW TO PLAY</button></div><p id="howtext" class="hidden">WASD or arrow keys to move. Walk up to a car and press E to drive. Press E again to get out. Press 1, 2 or 3 to switch protagonists. Follow the green marker to begin the first job. On phones, use the on-screen controls.</p></div></div>
+<div id="pause" class="overlay hidden"><div class="panel"><div class="eyebrow">TAKE A BREATHER</div><h1>PAUSED<span>.</span></h1><p>Your city is waiting.</p><div class="actions"><button class="primary" id="resume">RESUME</button><button id="restart">RESTART</button><button id="mute">SOUND: ON</button></div></div></div>
+<div id="touch"><div class="pad"><button class="up" data-key="w">▲</button><button class="left" data-key="a">◀</button><button class="down" data-key="s">▼</button><button class="right" data-key="d">▶</button></div><div class="touchright"><button data-key="shift">RUN</button><button data-key="e">CAR</button><button class="big" data-key=" ">ACTION</button></div></div>
+<script type="module">
+import * as THREE from 'three';
+const root=document.querySelector('#game'),scene=new THREE.Scene();scene.background=new THREE.Color(0x91b5bd);scene.fog=new THREE.Fog(0x91b5bd,75,260);
+const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,500);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;root.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xdcecff,0x4b5948,2.0));const sun=new THREE.DirectionalLight(0xffedcf,2.5);sun.position.set(-50,90,30);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-110;sun.shadow.camera.right=110;sun.shadow.camera.top=110;sun.shadow.camera.bottom=-110;scene.add(sun);
+const mat=(c,r=.85,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+const groundMat=mat(0x59665b),roadMat=mat(0x242b2c),sideMat=mat(0x92968c),white=mat(0xf1ead5),glass= new THREE.MeshStandardMaterial({color:0x263f48,metalness:.35,roughness:.2}),green=mat(0x8be05c),yellow=mat(0xe9b64b);
+function box(w,h,d,material,x,y,z,parent=scene){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
+box(500,.5,500,groundMat,0,-.4,0);
+const city=new THREE.Group();scene.add(city);
+function road(x,z,w,d){box(w,.12,d,roadMat,x,.02,z);if(w>d){for(let i=-Math.floor(w/12);i<Math.floor(w/12);i++)box(3,.015,.18,yellow,x+i*12,.09,z)}else{for(let i=-Math.floor(d/12);i<Math.floor(d/12);i++)box(.18,.015,3,white,x,.09,z+i*12)}}
+for(let i=-4;i<=4;i++){road(i*42,0,12,380);road(0,i*42,380,12)}
+// City blocks, with varied heights, setbacks, rooftop details and windows.
+const buildingMats=[0x53645f,0x73746a,0x9a8873,0x46565e,0x777d80,0x9a9a88].map(c=>mat(c,.92));
+for(let gx=-4;gx<4;gx++)for(let gz=-4;gz<4;gz++){
+ if(Math.abs(gx)%1===0&&Math.abs(gz)%1===0){let cx=gx*42+21,cz=gz*42+21;
+ for(let n=0;n<3;n++){let x=cx+(n-1)*10+(Math.random()-.5)*3,z=cz+(Math.random()-.5)*18,w=7+Math.random()*5,d=8+Math.random()*7,h=8+Math.random()*38;
+ let b=box(w,h,d,buildingMats[Math.floor(Math.random()*buildingMats.length)],x,h/2,z,city);
+ if(h>25){box(w*.65,1,d*.65,mat(0x313c3c),x,h+0.5,z,city);for(let wy=3;wy<h-2;wy+=3.5){for(let wx=-w/2+1;wx<w/2-1;wx+=2.4){box(.8,1.3,.08,glass,x+wx,wy,z+d/2+.045,city);box(.8,1.3,.08,glass,x+wx,wy,z-d/2-.045,city)}}}
+ }
+ }
+}
+// waterfront and a visible distant skyline beyond the playable downtown.
+const water=new THREE.Mesh(new THREE.PlaneGeometry(500,100),mat(0x3c8290,.28,.15));water.rotation.x=-Math.PI/2;water.position.set(0,-.05,-215);scene.add(water);
+for(let i=0;i<22;i++){let h=18+Math.random()*65;box(12+Math.random()*8,h,12,buildingMats[i%buildingMats.length],-190+i*18,h/2,-145,scene)}
+// Parks, trees and street lights.
+for(let i=0;i<55;i++){let x=(Math.random()-.5)*330,z=(Math.random()-.5)*330;if(Math.abs(x%42)<8||Math.abs(z%42)<8)continue;box(.7,3,.7,mat(0x584632),x,1.5,z);let crown=new THREE.Mesh(new THREE.IcosahedronGeometry(2.1+Math.random()*1.2,1),mat(0x39704b));crown.position.set(x,4.2,z);crown.castShadow=true;scene.add(crown)}
+for(let i=-3;i<=3;i++)for(let j=-3;j<=3;j++){let x=i*42+8,z=j*42+8;box(.25,6,.25,mat(0x303b3c),x,3,z);box(2,.18,.2,yellow,x+1,5.8,z)}
+// Protagonists
+const people=[
+{name:'HEDGE',color:0x39bd58,accent:0x172a1d,position:new THREE.Vector3(0,0,12)},
+{name:'JASON',color:0xc5a17d,accent:0x34434a,position:new THREE.Vector3(3,0,12)},
+{name:'LUCIA',color:0xb76a48,accent:0x282d38,position:new THREE.Vector3(-3,0,12)}
+];
+function makePerson(p){let g=new THREE.Group();let body=box(1,1.45,.55,mat(p.color),0,1.25,0,g);box(.58,.58,.58,mat(0xd2a37d),0,2.28,0,g);box(.2,.2,.1,mat(0x171b1a),-.14,2.32,.3,g);box(.2,.2,.1,mat(0x171b1a),.14,2.32,.3,g);box(.28,.75,.3,mat(p.accent),-.28,.42,0,g);box(.28,.75,.3,mat(p.accent),.28,.42,0,g);g.position.copy(p.position);scene.add(g);return g}
+const actors=people.map(makePerson);let active=0,vehicle=null,inCar=false;
+function makeCar(x,z,color,angle=0){let g=new THREE.Group();box(2.2,.65,4,mat(color,.45,.25),0,.8,0,g);box(1.75,.72,1.8,glass,0,1.45,-.25,g);box(2.05,.18,1.05,mat(color),0,1.25,1.4,g);for(let sx of [-1,1])for(let sz of [-1,1]){let w=new THREE.Mesh(new THREE.CylinderGeometry(.38,.38,.22,16),mat(0x15191b));w.rotation.z=Math.PI/2;w.position.set(sx*1.1,.42,sz*1.25);w.castShadow=true;g.add(w)}g.position.set(x,0,z);g.rotation.y=angle;scene.add(g);return g}
+const cars=[makeCar(7,13,0x247cbd,.3),makeCar(-14,-12,0xc65b42,-.6),makeCar(28,40,0xd8b94e,1.4),makeCar(-40,22,0x333b43,.1)];
+const marker=new THREE.Group();let ring=new THREE.Mesh(new THREE.TorusGeometry(2.5,.18,8,36),green);ring.rotation.x=Math.PI/2;ring.position.y=.15;marker.add(ring);let beam=new THREE.Mesh(new THREE.CylinderGeometry(.12,.65,5,16,1,true),new THREE.MeshBasicMaterial({color:0x8be05c,transparent:true,opacity:.22,side:THREE.DoubleSide}));beam.position.y=2.6;marker.add(beam);marker.position.set(18,0,-18);scene.add(marker);
+let keys={},paused=true,started=false,cash=2500,wanted=0,mission=0,sound=true;
+const $=s=>document.querySelector(s);function toast(t){$('#toast').textContent=t;$('#toast').classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>$('#toast').classList.remove('show'),2200)}
+function refresh(){ $('#cash').textContent='$'+cash.toLocaleString();$('#wanted').textContent='★'.repeat(wanted)+'☆'.repeat(5-wanted);$('#character').textContent=people[active].name;$('#missionText').textContent=mission===0?'Meet your contact at the green marker.':mission===1?'Job complete. Explore the city and find your next adventure.':'Keep exploring. More story missions are coming.'}
+function switchTo(i){if(inCar){toast('Exit the vehicle before switching characters.');return}active=i;actors.forEach((a,n)=>a.visible=n===active);refresh();toast('Now playing: '+people[active].name)}
+function toggleCar(){let a=actors[active];if(!inCar){let nearest=null,dist=5;for(let c of cars){let d=c.position.distanceTo(a.position);if(d<dist){nearest=c;dist=d}}if(nearest){vehicle=nearest;inCar=true;a.visible=false;toast('Vehicle acquired. Drive safe-ish.')}else toast('Move closer to a vehicle.')}else{inCar=false;a.visible=true;a.position.copy(vehicle.position).add(new THREE.Vector3(2,0,0));vehicle=null;toast('Back on foot.')}}
+function interact(){if(inCar){toggleCar();return}let p=actors[active];if(p.position.distanceTo(marker.position)<5){if(mission===0){mission=1;cash+=1500;wanted=Math.max(0,wanted-1);toast('FIRST JOB COMPLETE  +$1,500')}else toast('Your next job is coming soon.');refresh()}else toggleCar()}
+function setPause(v){paused=v;$('#pause').classList.toggle('hidden',!v);if(v)keys={}}
+$('#play').onclick=()=>{started=true;paused=false;$('#menu').classList.add('hidden');$('#touch').style.display='flex';actors.forEach((a,n)=>a.visible=n===active);toast('Welcome to Hedge City.');};
+$('#how').onclick=()=>$('#howtext').classList.toggle('hidden');$('#resume').onclick=()=>setPause(false);$('#restart').onclick=()=>location.reload();$('#mute').onclick=()=>{sound=!sound;$('#mute').textContent='SOUND: '+(sound?'ON':'OFF')};
+addEventListener('keydown',e=>{let k=e.key.toLowerCase();keys[k]=true;if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault();if(!e.repeat){if(k==='e')interact();if(k==='1')switchTo(0);if(k==='2')switchTo(1);if(k==='3')switchTo(2);if(k==='escape'&&started)setPause(!paused)}});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+document.querySelectorAll('#touch [data-key]').forEach(b=>{let k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=true;if(k==='e')interact()});['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,()=>keys[k]=false))});
+const clock=new THREE.Clock(),v3=new THREE.Vector3();let speed=0;
+function animate(){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta(),.04);if(!paused&&started){
+ marker.rotation.y+=dt*.6;marker.position.y=.08+Math.sin(performance.now()*.002)*.12;
+ if(inCar&&vehicle){let forward=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0),turn=(keys.a||keys.arrowleft?1:0)-(keys.d||keys.arrowright?1:0);speed+=(forward*22*dt)-speed*1.5*dt;if(keys[' '])speed*=Math.max(0,1-4*dt);vehicle.rotation.y+=turn*dt*(1.2+Math.abs(speed)*.035)*(speed>=0?1:-1);vehicle.translateZ(-speed*dt);vehicle.position.x=THREE.MathUtils.clamp(vehicle.position.x,-185,185);vehicle.position.z=THREE.MathUtils.clamp(vehicle.position.z,-185,185);actors[active].position.copy(vehicle.position)}
+ else{let p=actors[active],dx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),dz=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);let len=Math.hypot(dx,dz);if(len){dx/=len;dz/=len;let pace=keys.shift?13:7;p.position.x+=dx*pace*dt;p.position.z+=dz*pace*dt;p.rotation.y=Math.atan2(dx,dz);p.position.x=THREE.MathUtils.clamp(p.position.x,-185,185);p.position.z=THREE.MathUtils.clamp(p.position.z,-185,185)}}
+ }
+ let focus=inCar&&vehicle?vehicle.position:actors[active].position;v3.set(focus.x,focus.y+2,focus.z);let back=inCar?new THREE.Vector3(0,6,12).applyAxisAngle(new THREE.Vector3(0,1,0),vehicle.rotation.y):new THREE.Vector3(0,5,9);let target=v3.clone().add(back);camera.position.lerp(target,1-Math.pow(.001,dt));camera.lookAt(focus.x,focus.y+1.3,focus.z);renderer.render(scene,camera)}
+animate();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+refresh();
+</script>
+</body></html>
